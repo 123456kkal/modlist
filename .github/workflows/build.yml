@@ -1,23 +1,39 @@
 name: Build APK
+
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: unzip -q ModList-android.zip
-      - uses: actions/setup-java@v4
+      - name: Checkout source
+        uses: actions/checkout@v6
+
+      - name: Extract project
+        run: unzip -q ModList-android.zip
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: 8.7
-      - run: gradle assembleDebug --stacktrace
+          gradle-version: '8.7'
+          cache-disabled: true
+
+      - name: Build APK
         working-directory: ModList
-      - uses: actions/upload-artifact@v4
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: ModList-apk
           path: ModList/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
